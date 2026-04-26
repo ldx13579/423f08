@@ -120,3 +120,48 @@ TRAINING_CONFIG = {
     "save_predictions": True,
     "feature_importance": True,
 }
+
+# GNN图神经网络特征配置
+GNN_CONFIG = {
+    "enabled": True,
+    "graph_method": "knn",  # knn, radius, gaussian
+    "k_neighbors": 15,  # K近邻图的邻居数量
+    "radius_threshold": 1.0,  # 半径图的阈值（公里）
+    "gaussian_sigma": 0.5,  # 高斯核的带宽
+    "gaussian_threshold": 0.01,  # 高斯核权重阈值
+    "distance_method": "haversine",  # haversine, euclidean
+    "distance_unit": "km",
+    "include_graph_features": True,
+    "include_neighborhood_agg": True,
+    "include_spatial_autocorrelation": True,
+    "n_agg_layers": 2,  # 邻域聚合层数
+    "aggregation_types": ["mean", "max", "sum", "std"],
+    "aggregation_feature_cols": ["area", "rooms", "bathrooms", "floor", "rent_price"],
+}
+
+# 异常样本检测与修正配置
+ANOMALY_CONFIG = {
+    "enabled": True,
+    "only_premium_locations": True,  # 只检测优质地段（学区房、地铁口）
+    "premium_distance_thresholds": {
+        "school": 1.0,  # 1公里内视为学区房
+        "subway": 0.5,   # 500米内视为地铁口
+        "hospital": 2.0,
+        "mall": 1.5,
+        "park": 1.0,
+    },
+    "rent_deviation_threshold_pct": -30.0,  # 低于预期30%视为异常低价
+    "rent_zscore_threshold": 2.0,  # Z-score大于2视为异常
+    "area_iqr_factor": 1.5,
+    "area_zscore_threshold": 3.0,
+    "price_model_type": "random_forest",  # 用于预测预期价格的模型
+    "similar_house_n_neighbors": 10,  # 相似房源查找的邻居数量
+    "similar_house_method": "weighted_distance",  # mean, median, weighted_distance
+    "default_actions": {
+        "area_error": "correct_area",  # 面积错误：修正面积
+        "special_transaction": "correct_by_similar",  # 特殊交易：基于相似房源修正
+        "data_entry_error": "flag_as_suspicious",  # 数据录入错误：标记为可疑
+        "outlier": "flag_as_suspicious",  # 普通异常：标记为可疑
+    },
+    "group_cols_for_area_stats": ["district", "rooms"],  # 用于面积统计的分组列
+}
